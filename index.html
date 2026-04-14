@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CityCare Hospital - Premium Healthcare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0a9396; --primary-light: rgba(10, 147, 150, 0.1);  
+            --secondary: #005f73; --bg-main: #f8fafc; --surface: #ffffff;        
+            --text-dark: #0f172a; --text-muted: #64748b;
+            --danger: #ef4444; --border: #e2e8f0; --radius: 16px;
+            --shadow-sm: 0 4px 6px -1px rgba(0,0,0,0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-dark); line-height: 1.6; overflow-x: hidden; }
+
+        .overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px); z-index: 1999; opacity: 0; visibility: hidden; transition: 0.3s ease; }
+        .overlay.show { opacity: 1; visibility: visible; }
+
+        .navbar { display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 1rem 8%; position: sticky; top: 0; z-index: 2000; box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
+        .logo { font-size: 1.8rem; font-weight: 800; color: var(--secondary); text-decoration: none; letter-spacing: -1px; }
+        .logo span { color: var(--primary); }
+
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 0.95rem; transition: 0.3s; cursor: pointer;}
+        .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+
+        .auth-btns { display: flex; gap: 10px; align-items: center; }
+        .btn { padding: 0.7rem 1.5rem; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 0.9rem; border: none; text-decoration: none; text-align: center; }
+        .btn-outline { background: transparent; color: var(--secondary); border: 2px solid var(--secondary); }
+        .btn-outline:hover { background: var(--secondary); color: white; }
+        .btn-solid { background: var(--secondary); color: white; box-shadow: 0 4px 14px 0 rgba(0,95,115,0.3); }
+        .btn-solid:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,95,115,0.4); }
+        .btn-danger { background: #fee2e2; color: #ef4444; border: 2px solid #fee2e2; }
+        .btn-danger:hover { background: #ef4444; color: white; }
+
+        .hamburger { display: none; cursor: pointer; flex-direction: column; gap: 6px; z-index: 2100; margin-left: 15px; }
+        .hamburger span { width: 28px; height: 3px; background: var(--secondary); border-radius: 10px; transition: 0.3s; }
+        .hamburger.active span { background: var(--text-dark); }
+        .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+        
+        .mobile-auth { display: none; }
+
+        .hero { position: relative; padding: 8rem 8% 10rem; text-align: center; background: linear-gradient(135deg, rgba(0,95,115,0.9), rgba(10,147,150,0.85)), url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1920&q=80') center/cover fixed; color: white; clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%); }
+        .hero h1 { font-size: 4rem; font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem; letter-spacing: -2px; }
+        .hero p { font-size: 1.2rem; max-width: 700px; margin: 0 auto 2.5rem; opacity: 0.95; font-weight: 500; }
+        
+        .hero-btn-group { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+        .hero-btn-primary { padding: 1.2rem 2.5rem; background: white; color: var(--secondary); text-decoration: none; border-radius: 50px; font-weight: 800; transition: 0.3s; box-shadow: 0 10px 20px rgba(0,0,0,0.1); cursor: pointer; border: none; font-family: inherit;}
+        .hero-btn-primary:hover { transform: scale(1.05); box-shadow: 0 15px 30px rgba(0,0,0,0.2); }
+        .hero-btn-secondary { padding: 1.2rem 2.5rem; background: transparent; color: white; border: 2px solid white; text-decoration: none; border-radius: 50px; font-weight: 800; transition: 0.3s; }
+        .hero-btn-secondary:hover { background: rgba(255,255,255,0.1); }
+
+        .quick-actions { max-width: 1000px; margin: -80px auto 4rem; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-lg); display: grid; grid-template-columns: repeat(3, 1fr); position: relative; z-index: 10; overflow: hidden; border: 1px solid var(--border); }
+        .action-box { padding: 30px; text-align: center; border-right: 1px solid var(--border); transition: 0.3s; cursor: pointer; }
+        .action-box:last-child { border-right: none; }
+        .action-box:hover { background: var(--primary-light); }
+        .action-box h3 { font-size: 1.2rem; color: var(--secondary); margin: 10px 0 5px; }
+        .action-box p { font-size: 0.9rem; color: var(--text-muted); }
+        .action-icon { font-size: 2rem; color: var(--primary); }
+
+        .section-wrapper { padding: 5rem 8%; }
+        .section-header { text-align: center; margin-bottom: 4rem; }
+        .section-header h2 { font-size: 2.5rem; color: var(--secondary); letter-spacing: -1px; margin-bottom: 10px; }
+        .section-header p { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+        .spec-card { background: var(--surface); padding: 2.5rem 2rem; border-radius: var(--radius); box-shadow: var(--shadow-sm); transition: 0.4s; border: 1px solid rgba(0,0,0,0.02); text-align: center; position: relative; overflow: hidden; }
+        .spec-card::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 5px; background: var(--primary); opacity: 0; transition: 0.3s; }
+        .spec-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-lg); }
+        .spec-card:hover::after { opacity: 1; }
+        .icon-circle { width: 70px; height: 70px; background: var(--bg-main); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; color: var(--primary); font-size: 1.8rem; transition: 0.3s; }
+        .spec-card:hover .icon-circle { background: var(--primary); color: white; }
+        .spec-card h3 { font-size: 1.3rem; margin-bottom: 10px; color: var(--text-dark); }
+        .spec-card p { color: var(--text-muted); font-size: 0.95rem; }
+
+        .fab-emergency { position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; background: var(--danger); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4); cursor: pointer; z-index: 1000; transition: 0.3s; animation: pulse-red 2s infinite; text-decoration: none; }
+        .fab-emergency:hover { transform: scale(1.1); }
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); } 70% { box-shadow: 0 0 0 15px rgba(239,68,68,0); } 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); } }
+
+        .footer { background: #001a22; color: white; padding: 4rem 8% 2rem; text-align: center; }
+        .footer-logo { font-size: 2rem; font-weight: 800; margin-bottom: 10px; }
+        .footer-logo span { color: var(--primary); }
+
+        @media (max-width: 968px) {
+            .quick-actions { grid-template-columns: 1fr; margin: -50px 20px 3rem; }
+            .action-box { border-right: none; border-bottom: 1px solid var(--border); padding: 20px; }
+            .action-box:last-child { border-bottom: none; }
+            
+            .nav-links { position: fixed; top: 0; right: 0; transform: translateX(100%); width: 80%; max-width: 320px; height: 100vh; background: white; flex-direction: column; padding: 6rem 2rem; gap: 1.5rem; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: -10px 0 30px rgba(0,0,0,0.1); z-index: 2000; }
+            .nav-links.active { transform: translateX(0); }
+            
+            .hamburger { display: flex; }
+            .desktop-auth { display: none; }
+            
+            .mobile-auth { display: flex; flex-direction: column; width: 100%; margin-top: 2rem; gap: 15px; }
+            .mobile-auth .btn { width: 100%; }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 { font-size: 2.5rem; }
+            .hero-btn-group { flex-direction: column; width: 100%; }
+            .hero-btn-primary, .hero-btn-secondary { width: 100%; text-align: center; }
+            .fab-emergency { bottom: 20px; right: 20px; width: 55px; height: 55px; font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">City<span>Care</span></a>
+        
+        <ul class="nav-links" id="nav-links">
+            <li><a href="index.html" class="active">Home</a></li>
+            <li><a onclick="goToService()">Book Services</a></li>
+            <li><a onclick="goToTracker()">My Tracker</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            
+            <div class="mobile-auth" id="mobile-auth"></div>
+        </ul>
+
+        <div class="auth-btns desktop-auth" id="desktop-auth"></div>
+
+        <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1 id="welcome-title">Exceptional Care,<br>Without the Wait.</h1>
+        <p>Experience India's most advanced digital hospital system. Book appointments, order medicines, and track your health—all from your screen.</p>
+        <div class="hero-btn-group">
+            <button onclick="goToService('#appointment-sec')" class="hero-btn-primary">Book an Appointment</button>
+            <a href="signup.html" class="hero-btn-secondary" id="heroSignupBtn">Join CityCare</a>
+        </div>
+    </header>
+
+    <div class="quick-actions">
+        <div class="action-box" onclick="goToService('#appointment-sec')">
+            <div class="action-icon">👨‍⚕️</div>
+            <h3>Find a Doctor</h3>
+            <p>View profiles & book online</p>
+        </div>
+        <div class="action-box" onclick="goToService('#lab-sec')">
+            <div class="action-icon">🔬</div>
+            <h3>Book Lab Test</h3>
+            <p>Free home sample collection</p>
+        </div>
+        <div class="action-box" onclick="goToService('#medicine-sec')">
+            <div class="action-icon">💊</div>
+            <h3>Order Medicine</h3>
+            <p>Guaranteed 2-hour delivery</p>
+        </div>
+    </div>
+
+    <section class="section-wrapper">
+        <div class="section-header">
+            <h2>Centers of Excellence</h2>
+            <p>World-class medical departments equipped with the latest technology and staffed by industry-leading specialists.</p>
+        </div>
+        <div class="card-grid">
+            <div class="spec-card"><div class="icon-circle">❤️</div><h3>Cardiology</h3><p>Advanced heart care, angioplasty, and 24/7 cardiac emergency response.</p></div>
+            <div class="spec-card"><div class="icon-circle">🧠</div><h3>Neurology</h3><p>Expert treatment for brain and spine disorders with cutting-edge surgery tech.</p></div>
+            <div class="spec-card"><div class="icon-circle">🦴</div><h3>Orthopedics</h3><p>Joint replacements, sports injuries, and advanced physiotherapy centers.</p></div>
+            <div class="spec-card"><div class="icon-circle">👶</div><h3>Pediatrics</h3><p>Gentle, comprehensive care for infants and children in a friendly environment.</p></div>
+        </div>
+    </section>
+
+    <a href="tel:911" class="fab-emergency" title="Call Emergency">🚑</a>
+
+    <footer class="footer">
+        <div class="footer-logo">City<span>Care</span></div>
+        <p>123 Wellness Way, Medical District, Uttar Pradesh, India</p>
+        <p style="opacity: 0.6; font-size: 0.9rem; margin-top: 15px;">&copy; 2026 CityCare Hospital. Designed for Excellence.</p>
+        <p style="margin-top:10px; font-size: 0.9rem;"><a href="admin-login.html" style="color:var(--primary); text-decoration: none; font-weight: bold;">Admin Access</a></p>
+    </footer>
+
+    <script>
+        function toggleMenu() {
+            const navLinks = document.getElementById('nav-links');
+            const hamburger = document.getElementById('hamburger');
+            const overlay = document.getElementById('overlay');
+            const isMenuOpen = navLinks.classList.contains('active');
+
+            navLinks.classList.toggle('active');
+            hamburger.classList.toggle('active');
+            overlay.classList.toggle('show');
+
+            if (!isMenuOpen) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // 👉 THE MAGIC: Alert Added Before Redirect
+        function goToService(targetHash = '') {
+            const userName = localStorage.getItem('loggedInUser');
+            if (!userName) {
+                alert("Please log in to book services! 🏥\nRedirecting to Login page...");
+                window.location.href = 'login.html';
+            } else {
+                window.location.href = 'services.html' + targetHash;
+            }
+        }
+
+        function goToTracker() {
+            const userName = localStorage.getItem('loggedInUser');
+            if (!userName) {
+                alert("Please log in to view your tracker! 📊\nRedirecting to Login page...");
+                window.location.href = 'login.html';
+            } else {
+                window.location.href = 'tracker.html';
+            }
+        }
+
+        window.onload = function() {
+            const userName = localStorage.getItem('loggedInUser');
+            const desktopAuth = document.getElementById('desktop-auth');
+            const mobileAuth = document.getElementById('mobile-auth');
+            const welcomeTitle = document.getElementById('welcome-title');
+            const heroSignupBtn = document.getElementById('heroSignupBtn');
+            
+            if (userName) {
+                welcomeTitle.innerHTML = `Welcome Back,<br>${userName}!`;
+                heroSignupBtn.innerText = "Go to Dashboard";
+                heroSignupBtn.href = "dashboard.html";
+
+                const loggedInBtns = `
+                    <a href="dashboard.html" class="btn btn-outline">Dashboard</a>
+                    <button onclick="logoutUser()" class="btn btn-danger">Logout</button>
+                `;
+                desktopAuth.innerHTML = loggedInBtns;
+                mobileAuth.innerHTML = loggedInBtns;
+            } else {
+                const loggedOutBtns = `
+                    <a href="login.html" class="btn btn-outline">Login</a>
+                    <a href="signup.html" class="btn btn-solid">Join Now</a>
+                `;
+                desktopAuth.innerHTML = loggedOutBtns;
+                mobileAuth.innerHTML = loggedOutBtns;
+            }
+        };
+
+        function logoutUser() {
+            localStorage.removeItem('loggedInUser');
+            window.location.reload(); 
+        }
+    </script>
+</body>
+</html>

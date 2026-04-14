@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - CityCare Hospital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0a9396; --secondary: #005f73; --bg-main: #f8fafc;       
+            --surface: #ffffff; --text-dark: #0f172a; --text-muted: #64748b;
+            --border: #e2e8f0; --radius: 20px;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-dark); line-height: 1.6; overflow-x: hidden; display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* 👉 Overlay Background */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px);
+            z-index: 1999; opacity: 0; visibility: hidden; transition: 0.3s ease;
+        }
+        .overlay.show { opacity: 1; visibility: visible; }
+
+        /* --- Navbar --- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            padding: 1rem 8%; position: sticky; top: 0; z-index: 2000;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+        }
+        .logo { font-size: 1.6rem; font-weight: 800; color: var(--secondary); text-decoration: none; letter-spacing: -1px; }
+        .logo span { color: var(--primary); }
+
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 0.95rem; transition: 0.3s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+
+        .auth-btns { display: flex; gap: 10px; align-items: center; }
+        .btn { padding: 0.7rem 1.5rem; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 0.9rem; border: none; text-decoration: none; text-align: center; }
+        .btn-login { background: transparent; color: var(--secondary); border: 2px solid var(--secondary); }
+        .btn-login:hover { background: var(--secondary); color: white; }
+        .btn-signup { background: var(--secondary); color: white; box-shadow: 0 4px 14px 0 rgba(0,95,115,0.3); }
+        .btn-signup:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,95,115,0.4); }
+        .btn-logout { background: #fee2e2; color: #ef4444; border: 2px solid #fee2e2; }
+        .btn-logout:hover { background: #ef4444; color: white; }
+
+        .hamburger { display: none; cursor: pointer; flex-direction: column; gap: 6px; z-index: 2100; margin-left: 15px; }
+        .hamburger span { width: 28px; height: 3px; background: var(--secondary); border-radius: 10px; transition: 0.3s; }
+        .hamburger.active span { background: var(--text-dark); }
+        .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+        .mobile-auth { display: none; }
+
+        /* --- Sections --- */
+        .about-hero { text-align: center; padding: 6rem 2rem; background: linear-gradient(135deg, var(--secondary), var(--primary)); color: white; position: relative; }
+        .about-hero h1 { font-size: 3.5rem; font-weight: 800; margin-bottom: 1rem; letter-spacing: -1px; }
+        .about-hero p { font-size: 1.2rem; opacity: 0.9; max-width: 600px; margin: 0 auto; }
+
+        .story-section { max-width: 1000px; margin: 5rem auto; padding: 0 2rem; text-align: center; }
+        .story-section h2 { font-size: 2.2rem; color: var(--secondary); margin-bottom: 1.5rem; letter-spacing: -0.5px; }
+        .story-section p { font-size: 1.1rem; color: var(--text-muted); line-height: 1.8; margin-bottom: 1rem; }
+
+        .stats-banner { background: white; padding: 4rem 8%; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 2rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .stat-item { text-align: center; }
+        .stat-item h3 { font-size: 3rem; font-weight: 800; color: var(--primary); margin-bottom: 5px; }
+        .stat-item p { color: var(--text-muted); font-weight: 600; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        .values-section { padding: 6rem 8%; background: var(--bg-main); text-align: center; }
+        .values-section h2 { font-size: 2.2rem; color: var(--secondary); margin-bottom: 3rem; letter-spacing: -0.5px; }
+        
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto; }
+        .card { background: var(--surface); padding: 3rem 2rem; border-radius: var(--radius); box-shadow: var(--shadow); transition: 0.4s; border: 1px solid rgba(0,0,0,0.02); text-align: left; position: relative; overflow: hidden; }
+        .card::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: var(--primary); opacity: 0; transition: 0.3s; }
+        .card:hover { transform: translateY(-10px); }
+        .card:hover::after { opacity: 1; }
+        
+        .icon-circle { width: 60px; height: 60px; background: #e6f2f5; border-radius: 15px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; color: var(--primary); font-size: 1.5rem; }
+        .card h3 { font-size: 1.3rem; margin-bottom: 1rem; color: var(--text-dark); }
+        .card p { color: var(--text-muted); font-size: 0.95rem; font-weight: 500; }
+
+        .footer { background: #002b36; color: white; padding: 4rem 8% 2rem; text-align: center; margin-top: auto; }
+        .footer-grid { display: flex; flex-direction: column; gap: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 2rem; margin-bottom: 2rem; }
+        .emergency { color: #ff6b6b; font-weight: 800; font-size: 1.5rem; }
+
+        /* 👉 Right-Slide Mobile Menu Update */
+        @media (max-width: 968px) {
+            .nav-links {
+                position: fixed; top: 0; right: 0; transform: translateX(100%);
+                width: 80%; max-width: 320px; height: 100vh;
+                background: white; flex-direction: column; padding: 6rem 2rem; gap: 1.5rem;
+                transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: -10px 0 30px rgba(0,0,0,0.1); z-index: 2000;
+            }
+            .nav-links.active { transform: translateX(0); }
+            .hamburger { display: flex; }
+            .desktop-auth { display: none; }
+            .mobile-auth { display: flex; flex-direction: column; width: 100%; margin-top: 2rem; gap: 10px;}
+            .mobile-auth .btn { width: 100%; }
+            .about-hero h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">City<span>Care</span></a>
+        
+        <ul class="nav-links" id="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="services.html">Book Services</a></li>
+            <li><a href="tracker.html">My Tracker</a></li>
+            <li><a href="about.html" class="active">About Us</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            
+            <div class="mobile-auth" id="mobile-auth"></div>
+        </ul>
+
+        <div class="auth-btns desktop-auth" id="desktop-auth"></div>
+
+        <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+        </div>
+    </nav>
+
+    <header class="about-hero">
+        <h1>Healing with Compassion</h1>
+        <p>We are a leading healthcare provider dedicated to delivering world-class medical services with a human touch.</p>
+    </header>
+
+    <section class="story-section">
+        <h2>Our Story</h2>
+        <p>Founded with a vision to make premium healthcare accessible to everyone, CityCare Hospital has grown from a small clinic into a multi-specialty medical institute. We believe that technology and compassion must go hand-in-hand to provide the best healing environment for our patients.</p>
+        <p>Located in the heart of the Medical District, we serve thousands of families every year, ensuring that no matter the emergency, expert help is just a call away.</p>
+    </section>
+
+    <section class="stats-banner">
+        <div class="stat-item"><h3>15+</h3><p>Years of Trust</p></div>
+        <div class="stat-item"><h3>50+</h3><p>Expert Doctors</p></div>
+        <div class="stat-item"><h3>10k+</h3><p>Happy Patients</p></div>
+        <div class="stat-item"><h3>24/7</h3><p>Emergency Care</p></div>
+    </section>
+
+    <section class="values-section">
+        <h2>Our Core Values</h2>
+        <div class="card-grid">
+            <div class="card">
+                <div class="icon-circle">🤝</div>
+                <h3>Patient First</h3>
+                <p>Every decision we make is centered around the well-being, comfort, and quick recovery of our patients.</p>
+            </div>
+            <div class="card">
+                <div class="icon-circle">💡</div>
+                <h3>Innovation</h3>
+                <p>We continuously upgrade our medical technology and lab equipment to provide accurate and fast diagnostics.</p>
+            </div>
+            <div class="card">
+                <div class="icon-circle">🛡️</div>
+                <h3>Integrity</h3>
+                <p>Transparency in treatment and pricing is our promise. We maintain the highest ethical standards in healthcare.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-grid">
+            <p class="emergency">EMERGENCY HOTLINE: 911</p>
+            <p>123 Wellness Way, Medical District, Uttar Pradesh, India</p>
+        </div>
+        <p style="opacity: 0.6; font-size: 0.8rem;">&copy; 2026 CityCare Hospital. Designed for Excellence.</p>
+    </footer>
+
+    <script>
+        // 👉 Standardized Menu Toggle Logic
+        function toggleMenu() {
+            const navLinks = document.getElementById('nav-links');
+            const hamburger = document.getElementById('hamburger');
+            const overlay = document.getElementById('overlay');
+            const isMenuOpen = navLinks.classList.contains('active');
+
+            navLinks.classList.toggle('active');
+            hamburger.classList.toggle('active');
+            overlay.classList.toggle('show');
+
+            if (!isMenuOpen) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        window.onload = function() {
+            const userName = localStorage.getItem('loggedInUser');
+            const desktopAuth = document.getElementById('desktop-auth');
+            const mobileAuth = document.getElementById('mobile-auth');
+            
+            if (userName) {
+                const loggedInButtons = `
+                    <a href="dashboard.html" class="btn btn-login">Dashboard</a>
+                    <button onclick="logoutUser()" class="btn btn-logout">Logout</button>
+                `;
+                desktopAuth.innerHTML = loggedInButtons;
+                mobileAuth.innerHTML = loggedInButtons;
+            } else {
+                const loggedOutButtons = `
+                    <a href="login.html" class="btn btn-login">Login</a>
+                    <a href="signup.html" class="btn btn-signup">Join Now</a>
+                `;
+                desktopAuth.innerHTML = loggedOutButtons;
+                mobileAuth.innerHTML = loggedOutButtons;
+            }
+        };
+
+        function logoutUser() {
+            localStorage.removeItem('loggedInUser');
+            window.location.reload(); 
+        }
+    </script>
+</body>
+</html>

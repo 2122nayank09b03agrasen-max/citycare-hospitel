@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Support - CityCare Hospital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0a9396;        
+            --primary-light: rgba(10, 147, 150, 0.1);  
+            --secondary: #005f73;      
+            --bg-main: #f8fafc;       
+            --surface: #ffffff;        
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
+
+        /* 👉 Overlay Background for Mobile Menu */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px);
+            z-index: 1999; opacity: 0; visibility: hidden; transition: 0.3s ease;
+        }
+        .overlay.show { opacity: 1; visibility: visible; }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 280px; background-color: var(--surface); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 2000;
+        }
+        .brand {
+            height: 80px; display: flex; align-items: center; padding: 0 30px;
+            font-size: 1.7rem; font-weight: 800; color: var(--secondary); border-bottom: 1px solid var(--border); letter-spacing: -0.5px;
+        }
+        .brand span { color: var(--primary); }
+
+        .nav-menu { padding: 24px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 14px; padding: 14px 20px; text-decoration: none;
+            color: var(--text-muted); font-weight: 600; border-radius: 12px; transition: all 0.2s ease; border-left: 4px solid transparent;
+        }
+        .nav-item:hover { background-color: #f1f5f9; color: var(--text-dark); }
+        .nav-item.active { background-color: var(--primary-light); color: var(--secondary); border-left: 4px solid var(--primary); }
+
+        /* --- Main Content Area --- */
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* --- Header --- */
+        .header {
+            height: 80px; background-color: var(--surface); border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 40px; flex-shrink: 0; box-shadow: var(--shadow-md); z-index: 40;
+        }
+        .welcome-text h1 { font-size: 1.4rem; color: var(--text-dark); font-weight: 700; letter-spacing: -0.5px; }
+        .welcome-text p { font-size: 0.9rem; color: var(--text-muted); font-weight: 500; }
+        
+        .header-actions { display: flex; align-items: center; gap: 15px; }
+        
+        .profile { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 6px 12px; border-radius: 30px; transition: 0.2s; }
+        .profile:hover { background-color: #f1f5f9; }
+        .avatar {
+            width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); 
+            color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; box-shadow: var(--shadow-md);
+        }
+
+        /* 👉 Animated Hamburger */
+        .hamburger { display: none; cursor: pointer; flex-direction: column; gap: 6px; margin-left: 10px; z-index: 2100; }
+        .hamburger span { width: 28px; height: 3px; background: var(--secondary); border-radius: 10px; transition: 0.3s; }
+        .hamburger.active span { background: var(--text-dark); }
+        .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+
+        /* --- Content & Contact Specifics --- */
+        .content { flex: 1; padding: 40px; overflow-y: auto; display: flex; flex-direction: column; scroll-behavior: smooth; }
+        
+        .contact-grid {
+            display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; margin-bottom: 40px;
+        }
+
+        .info-cards { display: flex; flex-direction: column; gap: 20px; }
+        .info-card {
+            background: var(--surface); padding: 24px; border-radius: var(--radius);
+            box-shadow: var(--shadow-md); border: 1px solid var(--border);
+            display: flex; align-items: flex-start; gap: 16px; transition: 0.3s;
+        }
+        .info-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+        
+        .info-icon {
+            width: 50px; height: 50px; background: var(--primary-light); color: var(--primary);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .info-text h3 { font-size: 1.1rem; color: var(--text-dark); margin-bottom: 4px; }
+        .info-text p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
+
+        .contact-form-wrapper {
+            background: var(--surface); padding: 30px; border-radius: var(--radius);
+            box-shadow: var(--shadow-md); border: 1px solid var(--border); border-top: 5px solid var(--primary);
+        }
+        .contact-form-wrapper h2 { font-size: 1.5rem; color: var(--secondary); margin-bottom: 20px; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-dark); font-size: 0.95rem; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 10px;
+            font-size: 1rem; transition: 0.3s; background: #f8fafc; color: var(--text-dark);
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(10, 147, 150, 0.1); background: white;
+        }
+
+        .submit-btn {
+            width: 100%; padding: 14px; background: var(--primary); color: white; border: none;
+            border-radius: 10px; font-weight: 700; font-size: 1.1rem; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 4px 14px 0 rgba(10,147,150,0.3);
+        }
+        .submit-btn:hover { background: #087f82; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(10,147,150,0.4); }
+
+        .map-container {
+            width: 100%; height: 350px; border-radius: var(--radius); overflow: hidden;
+            box-shadow: var(--shadow-md); border: 1px solid var(--border); margin-bottom: 30px;
+        }
+
+        .dashboard-footer { margin-top: auto; padding-top: 20px; text-align: center; color: var(--text-muted); font-size: 0.95rem; font-weight: 500; border-top: 1px solid var(--border); padding-bottom: 20px;}
+
+        @media (max-width: 968px) {
+            .contact-grid { grid-template-columns: 1fr; }
+        }
+        
+        /* 👉 Mobile UI Updates for Right Menu */
+        @media (max-width: 768px) {
+            .sidebar { 
+                position: fixed; right: 0; border-right: none; border-left: 1px solid var(--border); 
+                transform: translateX(100%); top: 0; bottom: 0; box-shadow: -10px 0 25px rgba(0,0,0,0.1); 
+            }
+            .sidebar.show { transform: translateX(0); }
+            
+            .hamburger { display: flex; }
+            .logout-text { display: none; }
+            
+            .header { padding: 0 20px; height: 70px; }
+            .welcome-text p { display: none; }
+            .welcome-text h1 { font-size: 1.2rem; }
+            .content { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">City<span>Care</span></div>
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item">
+                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                Dashboard
+            </a>
+            <a href="services.html" class="nav-item">
+                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                Book Services
+            </a>
+            <a href="tracker.html" class="nav-item">
+                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                My Tracker
+            </a>
+            <a href="contact.html" class="nav-item active">
+                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                Contact Support
+            </a>
+        </nav>
+    </aside>
+
+    <div class="main-wrapper">
+        
+        <header class="header">
+            <div class="welcome-text">
+                <h1>Help & Support</h1>
+                <p>Have a question? We are here to help you 24/7.</p>
+            </div>
+
+            <div class="header-actions">
+                <div class="profile" onclick="logoutUser()">
+                    <div class="avatar" id="userInitial">?</div>
+                    <span class="logout-text" style="font-size: 14px; font-weight: 700; color: #ef4444; padding-right: 5px;">Logout</span>
+                </div>
+                
+                <div class="hamburger" id="hamburger" onclick="toggleSidebar()">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            
+            <div class="contact-grid">
+                
+                <div class="info-cards">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        </div>
+                        <div class="info-text">
+                            <h3>Hospital Location</h3>
+                            <p>123 Wellness Way, Medical District,<br>Dadri, Uttar Pradesh</p>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                        </div>
+                        <div class="info-text">
+                            <h3>Emergency Contact</h3>
+                            <p><strong>+91 98765 43210</strong><br>Available 24/7 for assistance</p>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <div class="info-text">
+                            <h3>Email Support</h3>
+                            <p>support@citycare.com<br>info@citycare.com</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-form-wrapper">
+                    <h2>Send us a Message</h2>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="name" placeholder="Enter your name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="email" placeholder="Enter your email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>How can we help?</label>
+                            <textarea id="message" rows="5" placeholder="Describe your issue or query here..." required></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn" id="submitBtn">Send Message</button>
+                    </form>
+                </div>
+
+            </div>
+
+            <div class="map-container">
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d112173.0132338575!2d77.47271427218671!3d28.52735165972825!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cea64b8e8d453%3A0x88f28fa95869d80f!2sDadri%2C%20Uttar%20Pradesh!5e0!3m2!1sen!2sin!4v1713088052134!5m2!1sen!2sin" 
+                    width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+
+            <footer class="dashboard-footer">
+                <p>© 2026 CityCare Hospital. All rights reserved.</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        // 👉 Toggle Sidebar & Overlay
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('hamburger').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('show');
+        }
+
+        // Auth Check (Load User Data)
+        window.onload = function() {
+            const userName = localStorage.getItem('loggedInUser');
+            if (userName) {
+                document.getElementById('userInitial').innerText = userName.charAt(0).toUpperCase();
+                document.getElementById('name').value = userName;
+            }
+        };
+
+        function logoutUser() { 
+            localStorage.removeItem('loggedInUser'); 
+            window.location.href = "login.html"; 
+        }
+
+        // Submit Form API Logic
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.innerText = "Sending Message...";
+            btn.disabled = true;
+
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                message: document.getElementById('message').value
+            };
+
+            try {
+                const response = await fetch('http://localhost:3000/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    alert("Message Sent! Our support team will review it. ✅");
+                    document.getElementById('message').value = ""; 
+                } else {
+                    alert("Error: " + result.message);
+                }
+            } catch (error) {
+                alert("Server not responding. Please check if node server.js is running.");
+            } finally {
+                btn.innerText = "Send Message";
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

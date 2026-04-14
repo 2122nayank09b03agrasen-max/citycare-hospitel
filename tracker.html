@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Tracker - CityCare Hospital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0a9396; --primary-light: rgba(10, 147, 150, 0.1);  
+            --secondary: #005f73; --bg-main: #f8fafc; --surface: #ffffff;        
+            --text-dark: #0f172a; --text-muted: #64748b;
+            --warning: #f59e0b; --warning-bg: #fef3c7;
+            --success: #16a34a; --success-bg: #dcfce7;
+            --border: #e2e8f0; --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.05);
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
+
+        /* 👉 Overlay Background */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px);
+            z-index: 1999; opacity: 0; visibility: hidden; transition: 0.3s ease;
+        }
+        .overlay.show { opacity: 1; visibility: visible; }
+
+        /* --- Sidebar --- */
+        .sidebar { width: 280px; background-color: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; transition: transform 0.3s; z-index: 2000; }
+        .brand { height: 80px; display: flex; align-items: center; padding: 0 30px; font-size: 1.7rem; font-weight: 800; color: var(--secondary); border-bottom: 1px solid var(--border); letter-spacing: -0.5px; }
+        .brand span { color: var(--primary); }
+        .nav-menu { padding: 24px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .nav-item { display: flex; align-items: center; gap: 14px; padding: 14px 20px; text-decoration: none; color: var(--text-muted); font-weight: 600; border-radius: 12px; transition: 0.2s; border-left: 4px solid transparent; }
+        .nav-item:hover { background-color: #f1f5f9; color: var(--text-dark); }
+        .nav-item.active { background-color: var(--primary-light); color: var(--secondary); border-left: 4px solid var(--primary); }
+
+        /* --- Main Content --- */
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        
+        .header { height: 80px; background-color: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 40px; box-shadow: var(--shadow-md); z-index: 40; }
+        .welcome-text h1 { font-size: 1.4rem; color: var(--text-dark); font-weight: 700; letter-spacing: -0.5px; }
+        .welcome-text p { font-size: 0.9rem; color: var(--text-muted); font-weight: 500; }
+        
+        .header-actions { display: flex; align-items: center; gap: 15px; }
+        .profile { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 6px 12px; border-radius: 30px; transition: 0.2s; }
+        .profile:hover { background-color: #f1f5f9; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; }
+
+        /* 👉 Animated Hamburger */
+        .hamburger { display: none; cursor: pointer; flex-direction: column; gap: 6px; margin-left: 10px; z-index: 2100; }
+        .hamburger span { width: 28px; height: 3px; background: var(--secondary); border-radius: 10px; transition: 0.3s; }
+        .hamburger.active span { background: var(--text-dark); }
+        .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+
+        .content { flex: 1; padding: 40px; overflow-y: auto; display: flex; flex-direction: column; }
+        .section-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 20px; color: var(--text-dark); display: flex; align-items: center; gap: 10px; }
+        
+        .table-container { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-md); border: 1px solid rgba(0,0,0,0.02); margin-bottom: 40px; padding: 10px 24px 24px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 16px 12px; color: var(--text-muted); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; border-bottom: 2px solid var(--border); }
+        td { padding: 16px 12px; color: var(--text-dark); font-size: 0.95rem; border-bottom: 1px solid var(--border); font-weight: 600; }
+        tr:last-child td { border-bottom: none; }
+
+        .status-badge { padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; display: inline-block; }
+        .status-pending { background-color: var(--warning-bg); color: var(--warning); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1); }
+        .status-success { background-color: var(--success-bg); color: var(--success); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1); }
+
+        .dashboard-footer { margin-top: auto; padding-top: 20px; text-align: center; color: var(--text-muted); font-size: 0.95rem; font-weight: 500; border-top: 1px solid var(--border); padding-bottom: 20px;}
+
+        /* 👉 Mobile Card View & Right Menu */
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; right: 0; border-right: none; border-left: 1px solid var(--border); transform: translateX(100%); top: 0; bottom: 0; box-shadow: -10px 0 25px rgba(0,0,0,0.1); }
+            .sidebar.show { transform: translateX(0); }
+            
+            .hamburger { display: flex; }
+            .logout-text { display: none; }
+            
+            .header { padding: 0 20px; height: 70px; }
+            .welcome-text p { display: none; }
+            .content { padding: 20px; }
+            
+            /* Magic: Convert Table to Cards */
+            .table-container { padding: 0; background: transparent; box-shadow: none; border: none; }
+            table, thead, tbody, th, td, tr { display: block; width: 100%; }
+            thead { display: none; } 
+            
+            tr { background: var(--surface); margin-bottom: 15px; border-radius: var(--radius); box-shadow: var(--shadow-md); border: 1px solid var(--border); padding: 5px 0; }
+            td { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding: 15px 20px; text-align: right; }
+            td:last-child { border-bottom: none; }
+            td::before { content: attr(data-label); font-weight: 700; color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; text-align: left; margin-right: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">City<span>Care</span></div>
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item">
+                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                Dashboard
+            </a>
+            <a href="services.html" class="nav-item">
+                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                Book Services
+            </a>
+            <a href="tracker.html" class="nav-item active">
+                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                My Tracker
+            </a>
+            <a href="contact.html" class="nav-item">
+                <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                Contact Support
+            </a>
+        </nav>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="header">
+            <div class="welcome-text">
+                <h1>My Health Tracker</h1>
+                <p>Track all your hospital requests in real-time.</p>
+            </div>
+            <div class="header-actions">
+                <div class="profile" onclick="logoutUser()">
+                    <div class="avatar" id="userInitial">P</div>
+                    <span class="logout-text" style="font-size: 14px; font-weight: 700; color: #ef4444; padding-right: 5px;">Logout</span>
+                </div>
+                <div class="hamburger" id="hamburger" onclick="toggleSidebar()">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            
+            <h2 class="section-title">🩺 Doctor Appointments</h2>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Date</th><th>Specialist</th><th>Current Status</th></tr></thead>
+                    <tbody id="historyTableBody"><tr><td colspan="3" style="text-align:center;">Loading...</td></tr></tbody>
+                </table>
+            </div>
+
+            <h2 class="section-title">💊 Medicine Orders</h2>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Medicine Name</th><th>Quantity</th><th>Current Status</th></tr></thead>
+                    <tbody id="medHistoryBody"><tr><td colspan="3" style="text-align:center;">Loading...</td></tr></tbody>
+                </table>
+            </div>
+
+            <h2 class="section-title">🔬 Lab Tests</h2>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Collection Date</th><th>Test Name</th><th>Current Status</th></tr></thead>
+                    <tbody id="labHistoryBody"><tr><td colspan="3" style="text-align:center;">Loading...</td></tr></tbody>
+                </table>
+            </div>
+
+            <footer class="dashboard-footer">
+                <p>&copy; 2026 CityCare Hospital. All rights reserved.</p>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // 👉 Toggle Sidebar & Overlay
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+            document.getElementById('hamburger').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('show');
+        }
+
+        window.onload = function() {
+            const userName = localStorage.getItem('loggedInUser'); 
+            if (userName) {
+                document.getElementById('userInitial').innerText = userName.charAt(0).toUpperCase();
+                const safeName = encodeURIComponent(userName);
+                
+                loadMyAppointments(safeName);
+                loadMyMedicines(safeName);
+                loadMyLabTests(safeName);
+            } else {
+                alert("Please log in to view your tracker!");
+                window.location.href = "login.html";
+            }
+        };
+
+        function getBadge(statusText) {
+            if (!statusText) return '<span class="status-badge status-pending">Pending</span>';
+            if (statusText.toLowerCase().includes('pending') || statusText.toLowerCase().includes('processing') || statusText.toLowerCase().includes('scheduled')) {
+                return `<span class="status-badge status-pending">${statusText}</span>`;
+            }
+            return `<span class="status-badge status-success">${statusText}</span>`;
+        }
+
+        async function loadMyAppointments(safeName) {
+            try {
+                const res = await fetch(`http://localhost:3000/api/my-history/${safeName}`);
+                const data = await res.json();
+                const tbody = document.getElementById('historyTableBody');
+                
+                if(data && data.length > 0) {
+                    tbody.innerHTML = data.map(item => `
+                        <tr>
+                            <td data-label="Date">${item.date || 'N/A'}</td>
+                            <td data-label="Specialist" style="color:var(--secondary);">${item.doctor || 'Not Selected'}</td>
+                            <td data-label="Status">${getBadge(item.status)}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = "<tr><td colspan='3' style='text-align:center; color:var(--text-muted);'>No appointments booked.</td></tr>";
+                }
+            } catch (err) { document.getElementById('historyTableBody').innerHTML = "<tr><td colspan='3' style='color:red;'>Server error</td></tr>"; }
+        }
+
+        async function loadMyMedicines(safeName) {
+            try {
+                const res = await fetch(`http://localhost:3000/api/my-medicines/${safeName}`);
+                const data = await res.json();
+                const tbody = document.getElementById('medHistoryBody');
+                
+                if(data && data.length > 0) {
+                    tbody.innerHTML = data.map(item => `
+                        <tr>
+                            <td data-label="Medicine Name" style="color:var(--secondary);">${item.medicineName}</td>
+                            <td data-label="Quantity">${item.quantity} units</td>
+                            <td data-label="Status">${getBadge(item.status)}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = "<tr><td colspan='3' style='text-align:center; color:var(--text-muted);'>No medicines ordered.</td></tr>";
+                }
+            } catch (err) { document.getElementById('medHistoryBody').innerHTML = "<tr><td colspan='3' style='color:red;'>Server error</td></tr>"; }
+        }
+
+        async function loadMyLabTests(safeName) {
+            try {
+                const res = await fetch(`http://localhost:3000/api/my-labtests/${safeName}`);
+                const data = await res.json();
+                const tbody = document.getElementById('labHistoryBody');
+                
+                if(data && data.length > 0) {
+                    tbody.innerHTML = data.map(item => `
+                        <tr>
+                            <td data-label="Date">${item.date}</td>
+                            <td data-label="Test Type" style="color:var(--secondary);">${item.testType}</td>
+                            <td data-label="Status">${getBadge(item.status)}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = "<tr><td colspan='3' style='text-align:center; color:var(--text-muted);'>No lab tests booked.</td></tr>";
+                }
+            } catch (err) { document.getElementById('labHistoryBody').innerHTML = "<tr><td colspan='3' style='color:red;'>Server error</td></tr>"; }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('loggedInUser');
+            window.location.href = "login.html";
+        }
+    </script>
+</body>
+</html>
